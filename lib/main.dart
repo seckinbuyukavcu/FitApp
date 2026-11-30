@@ -8,6 +8,7 @@ import 'core/widgets/app_logo.dart';
 import 'core/widgets/menu_card.dart';
 import 'core/widgets/today_summary_card.dart';
 import 'data/models/daily_goals.dart';
+import 'data/repos/activity_repo.dart';
 import 'data/repos/meal_repo.dart';
 import 'exercise_suggestion_page.dart';
 import 'profile_page.dart';
@@ -29,10 +30,6 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-// Fixed until the Calories Burned page saves real activities.
-const _mockBurnedKcal = 320;
-const _mockSteps = 5400;
 
 class MyHomePage extends StatelessWidget {
   const MyHomePage({super.key});
@@ -73,14 +70,18 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final meals = MealRepository.instance;
+    final activities = ActivityRepository.instance;
 
     return Scaffold(
       body: SafeArea(
-        // Rebuilds when a meal is added or removed on another page.
+        // Rebuilds when a meal or activity is added/removed on another page.
         child: ListenableBuilder(
-          listenable: meals,
+          listenable: Listenable.merge([meals, activities]),
           builder: (context, _) {
-            final eatenKcal = meals.totalsOn(DateTime.now()).kcal.round();
+            final today = DateTime.now();
+            final eatenKcal = meals.totalsOn(today).kcal.round();
+            final burnedKcal = activities.burnedOn(today).round();
+            final steps = activities.stepsOn(today);
 
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
@@ -116,8 +117,8 @@ class MyHomePage extends StatelessWidget {
                   TodaySummaryCard(
                     eatenKcal: eatenKcal,
                     goalKcal: DailyGoals.defaults.intakeKcal,
-                    burnedKcal: _mockBurnedKcal,
-                    steps: _mockSteps,
+                    burnedKcal: burnedKcal,
+                    steps: steps,
                   ),
                   const SizedBox(height: 28),
                   const Text(
@@ -143,7 +144,7 @@ class MyHomePage extends StatelessWidget {
                           child: MenuCard(
                             icon: Icons.whatshot,
                             title: "Calories Burned",
-                            subtitle: "$_mockBurnedKcal kcal today",
+                            subtitle: "$burnedKcal kcal today",
                             onTap: () =>
                                 _open(context, const CaloriesBurnedPage()),
                           ),

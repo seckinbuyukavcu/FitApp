@@ -13,6 +13,14 @@ DateTime daysAgo(int daysAgo) {
   return DateTime(now.year, now.month, now.day - daysAgo);
 }
 
+/// Chart labels for the last 7 days, oldest first: ["Tue", ..., "Today"].
+List<String> lastSevenDayLabels() {
+  return [
+    for (var i = 6; i >= 1; i--) weekdayShort[daysAgo(i).weekday - 1],
+    'Today',
+  ];
+}
+
 /// "08:05"
 String clockText(DateTime t) {
   final hh = t.hour.toString().padLeft(2, '0');

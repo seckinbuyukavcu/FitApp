@@ -40,7 +40,7 @@ class WeekBarChart extends StatelessWidget {
                       left: 0,
                       right: 0,
                       bottom: barArea * goal! * scale,
-                      child: _GoalLine(color: colors.onSurfaceVariant),
+                      child: DashedLine(color: colors.onSurfaceVariant),
                     ),
                   Positioned.fill(
                     child: Row(
@@ -67,26 +67,40 @@ class WeekBarChart extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Row(
-          children: [
-            for (var i = 0; i < labels.length; i++)
-              Expanded(
-                child: Text(
-                  labels[i],
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: i == labels.length - 1
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    color: i == labels.length - 1
-                        ? colors.onSurface
-                        : colors.onSurfaceVariant,
-                  ),
-                ),
+        DayLabels(labels: labels),
+      ],
+    );
+  }
+}
+
+/// Row of day names under a 7-day chart; the last one (today) is bold.
+class DayLabels extends StatelessWidget {
+  const DayLabels({super.key, required this.labels});
+
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Row(
+      children: [
+        for (var i = 0; i < labels.length; i++)
+          Expanded(
+            child: Text(
+              labels[i],
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: i == labels.length - 1
+                    ? FontWeight.bold
+                    : FontWeight.normal,
+                color: i == labels.length - 1
+                    ? colors.onSurface
+                    : colors.onSurfaceVariant,
               ),
-          ],
-        ),
+            ),
+          ),
       ],
     );
   }
@@ -134,8 +148,9 @@ class _Bar extends StatelessWidget {
   }
 }
 
-class _GoalLine extends StatelessWidget {
-  const _GoalLine({required this.color});
+/// Horizontal dashed line, used for goal lines on charts.
+class DashedLine extends StatelessWidget {
+  const DashedLine({super.key, required this.color});
 
   final Color color;
 

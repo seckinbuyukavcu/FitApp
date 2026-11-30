@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'core/utils/date_utils.dart';
 import 'core/widgets/macro_bar.dart';
+import 'core/widgets/panel.dart';
 import 'core/widgets/stat_ring.dart';
 import 'core/widgets/week_bar_chart.dart';
 import 'data/foods_catalog.dart';
@@ -115,11 +116,11 @@ class _CaloriesConsumedPageState extends State<CaloriesConsumedPage> {
             children: [
               _DailyGoalCard(totals: totals, goals: _goals),
               const SizedBox(height: 24),
-              const _SectionTitle('Add food'),
+              const SectionTitle('Add food'),
               const SizedBox(height: 10),
               _buildAddFoodCard(context),
               const SizedBox(height: 24),
-              _SectionTitle(
+              SectionTitle(
                 "Today's meals",
                 trailing: '${meals.length} items · ${totals.kcal.round()} kcal',
               ),
@@ -136,16 +137,12 @@ class _CaloriesConsumedPageState extends State<CaloriesConsumedPage> {
                     ),
                   ),
               const SizedBox(height: 24),
-              const _SectionTitle('Last 7 days', trailing: '--- daily goal'),
+              const SectionTitle('Last 7 days', trailing: '--- daily goal'),
               const SizedBox(height: 10),
-              _Panel(
+              Panel(
                 child: WeekBarChart(
                   values: _repo.lastSevenDaysKcal(),
-                  labels: [
-                    for (var i = 6; i >= 1; i--)
-                      weekdayShort[daysAgo(i).weekday - 1],
-                    'Today',
-                  ],
+                  labels: lastSevenDayLabels(),
                   goal: _goals.intakeKcal.toDouble(),
                 ),
               ),
@@ -162,7 +159,7 @@ class _CaloriesConsumedPageState extends State<CaloriesConsumedPage> {
     final quantity = _quantity;
     final border = OutlineInputBorder(borderRadius: BorderRadius.circular(12));
 
-    return _Panel(
+    return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -286,7 +283,7 @@ class _DailyGoalCard extends StatelessWidget {
     final over = remaining < 0;
     final percent = (totals.kcal / goals.intakeKcal * 100).round();
 
-    return _Panel(
+    return Panel(
       child: Column(
         children: [
           Row(
@@ -461,7 +458,7 @@ class _EmptyMeals extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return _Panel(
+    return Panel(
       child: Column(
         children: [
           Icon(Icons.no_meals, size: 36, color: colors.onSurfaceVariant),
@@ -563,53 +560,6 @@ class _FoodPickerSheetState extends State<_FoodPickerSheet> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title, {this.trailing});
-
-  final String title;
-  final String? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-        ),
-        if (trailing != null)
-          Text(
-            trailing!,
-            style: TextStyle(
-              fontSize: 12,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    // Material (not Container) so InkWell ripples inside are visible.
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
 }
