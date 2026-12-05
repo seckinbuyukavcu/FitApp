@@ -101,11 +101,16 @@ class _StatRow extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: colors.primary),
         const SizedBox(width: 8),
-        Text(
-          label,
-          style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+        // Expanded + ellipsis: on a narrow phone the label shrinks instead
+        // of pushing the number off the card.
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+          ),
         ),
-        const Spacer(),
         Text(
           value,
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),

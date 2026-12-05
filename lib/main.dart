@@ -9,8 +9,10 @@ import 'core/widgets/menu_card.dart';
 import 'core/widgets/today_summary_card.dart';
 import 'data/models/daily_goals.dart';
 import 'data/repos/activity_repo.dart';
+import 'data/repos/auth_repo.dart';
 import 'data/repos/meal_repo.dart';
 import 'exercise_suggestion_page.dart';
+import 'login_page.dart';
 import 'profile_page.dart';
 
 void main() {
@@ -26,7 +28,23 @@ class MyApp extends StatelessWidget {
       title: 'Fit App',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const MyHomePage(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+/// Shows the login page while nobody is signed in, the home page after.
+/// Listens to AuthRepository, so signing in or out switches automatically.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = AuthRepository.instance;
+    return ListenableBuilder(
+      listenable: auth,
+      builder: (context, _) =>
+          auth.isSignedIn ? const MyHomePage() : const LoginPage(),
     );
   }
 }

@@ -4,6 +4,8 @@ import '../../core/utils/date_utils.dart';
 import '../foods_catalog.dart';
 import '../models/food.dart';
 import '../models/meal.dart';
+import '../models/recipe.dart';
+import 'recipe_repo.dart';
 
 /// In-memory meal storage shared by every screen. Screens listen to it
 /// (ListenableBuilder), so adding a meal on one page updates the others.
@@ -42,6 +44,42 @@ class MealRepository extends ChangeNotifier {
     _meals.add(meal);
     notifyListeners();
     return meal;
+  }
+
+  /// Logs [servings] portions of one of the user's recipes.
+  Meal addRecipe(Recipe recipe, double servings) {
+    final meal = Meal.fromRecipe(
+      id: _newId(),
+      recipe: recipe,
+      servings: servings,
+      createdAt: DateTime.now(),
+    );
+    _meals.add(meal);
+    notifyListeners();
+    return meal;
+  }
+
+  /// Logs an earlier meal again, same food and amount, as eaten now.
+  Meal addAgain(Meal earlier) {
+    final meal = earlier.copyAsNew(id: _newId(), createdAt: DateTime.now());
+    _meals.add(meal);
+    notifyListeners();
+    return meal;
+  }
+
+  /// Foods and recipes eaten lately, newest first, each only once (with
+  /// the amount used last time). Feeds the "Eat again" chips.
+  List<Meal> recentMeals({int limit = 8}) {
+    final newestFirst = [..._meals]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final seen = <String>{};
+    final result = <Meal>[];
+    for (final meal in newestFirst) {
+      final key = meal.isRecipe ? 'recipe:${meal.recipeId}' : meal.foodId!;
+      if (seen.add(key)) result.add(meal);
+      if (result.length == limit) break;
+    }
+    return result;
   }
 
   /// Puts back a meal that was removed (used by "Undo").
@@ -126,7 +164,6 @@ class MealRepository extends ChangeNotifier {
         ('chickpeas', 200),
         ('lettuce', 100),
         ('olive_oil', 10),
-        ('chicken_breast', 200),
         ('bulgur', 250),
         ('yogurt', 200),
         ('almonds', 30),
@@ -148,5 +185,16 @@ class MealRepository extends ChangeNotifier {
         );
       }
     });
+
+    // Yesterday's dinner was one portion of the demo recipe.
+    final sautee = RecipeRepository.instance.recipes.first;
+    _meals.add(
+      Meal.fromRecipe(
+        id: _newId(),
+        recipe: sautee,
+        servings: 1,
+        createdAt: daysAgo(1).add(const Duration(hours: 19, minutes: 30)),
+      ),
+    );
   }
 }

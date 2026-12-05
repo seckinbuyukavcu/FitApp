@@ -4,12 +4,107 @@ import 'package:fit_app/calories_overview_page.dart';
 import 'package:fit_app/core/utils/calorie_calc.dart';
 import 'package:fit_app/data/foods_catalog.dart';
 import 'package:fit_app/data/models/meal.dart';
+import 'package:fit_app/data/models/recipe.dart';
 import 'package:fit_app/data/repos/activity_repo.dart';
+import 'package:fit_app/data/repos/auth_repo.dart';
 import 'package:fit_app/data/repos/meal_repo.dart';
+import 'package:fit_app/data/repos/recipe_repo.dart';
+import 'package:fit_app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('Recipe adds up its ingredients, pieces use the piece weight', () {
+    const tomato = RecipeIngredient(foodId: 'tomato', quantity: 2, unit: 'pc');
+    expect(tomato.amount, 240); // 2 x 120 g
+
+    // Chicken sauté: 300 g chicken (495) + 1 tomato (21.6) + 1 onion (44)
+    // + 2 peppers (20) + 20 g butter (143.4) = 724 kcal, 2 servings.
+    final sautee = RecipeRepository.instance.recipes.firstWhere(
+      (r) => r.name == 'Chicken sauté',
+    );
+    expect(sautee.total.kcal, closeTo(724, 0.01));
+    expect(sautee.perServing.kcal, closeTo(362, 0.01));
+
+    final meal = Meal.fromRecipe(
+      id: 't2',
+      recipe: sautee,
+      servings: 1.5,
+      createdAt: DateTime(2026, 12, 1, 19),
+    );
+    expect(meal.kcal, closeTo(543, 0.01));
+    expect(meal.amountText, '1.5 servings');
+    expect(meal.isRecipe, isTrue);
+  });
+
+  test('Recent meals are unique, newest first, and can be eaten again', () {
+    final repo = MealRepository.instance;
+    final recent = repo.recentMeals();
+    expect(recent, isNotEmpty);
+    final keys = recent.map((m) => m.recipeId ?? m.foodId).toList();
+    expect(keys.toSet().length, keys.length);
+
+    final countBefore = repo.mealsOn(DateTime.now()).length;
+    final again = repo.addAgain(recent.last);
+    expect(again.quantity, recent.last.quantity);
+    expect(repo.mealsOn(DateTime.now()).length, countBefore + 1);
+    expect(repo.recentMeals().first.id, again.id);
+    repo.remove(again);
+  });
+
+  testWidgets('Login: invalid e-mail is rejected, valid sign-in opens home', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1290, 2796);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(theme: buildAppTheme(), home: const AuthGate()),
+    );
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'not-an-email');
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pump();
+    expect(find.text('Enter a valid e-mail'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'spartan@fitapp.dev',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pump(const Duration(seconds: 1)); // mock network delay
+    await tester.pumpAndSettle();
+
+    expect(AuthRepository.instance.currentUser?.email, 'spartan@fitapp.dev');
+    expect(find.text('Track your day'), findsOneWidget);
+
+    await AuthRepository.instance.signOut();
+  });
+
+  testWidgets('Calories Consumed: log a recipe by servings', (tester) async {
+    tester.view.physicalSize = const Size(1290, 2796);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(theme: buildAppTheme(), home: const CaloriesConsumedPage()),
+    );
+
+    await tester.tap(find.byIcon(Icons.restaurant_menu));
+    await tester.pumpAndSettle();
+    expect(find.text('My recipes'), findsOneWidget);
+    await tester.tap(find.text('Chicken sauté'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('≈ 362 kcal'), findsOneWidget); // 1 serving
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Added Chicken sauté (1 serving)'), findsOneWidget);
+  });
+
   test('BMR (Mifflin-St Jeor) matches the project example', () {
     // 82.5 kg, 170 cm, 21 y male -> 1787.5 kcal; x 1.4 ≈ 2500 kcal goal.
     final male = bmrMifflinStJeor(

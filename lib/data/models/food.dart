@@ -8,6 +8,7 @@ class Food {
     required this.protein,
     required this.carb,
     required this.fat,
+    this.gramsPerPiece,
   });
 
   final String id;
@@ -17,4 +18,8 @@ class Food {
   final double protein;
   final double carb;
   final double fat;
+
+  /// Weight of one piece (1 egg, 1 tomato...). Null if the food can't be
+  /// counted in pieces. Lets recipes say "1 tomato" instead of "120 g".
+  final double? gramsPerPiece;
 }
