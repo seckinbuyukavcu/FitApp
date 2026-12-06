@@ -58,6 +58,12 @@ class ActivityRepository extends ChangeNotifier {
     return activity;
   }
 
+  /// Puts back an activity removed with [remove] (the "Undo" action).
+  void restore(Activity activity) {
+    _activities.add(activity);
+    notifyListeners();
+  }
+
   void remove(Activity activity) {
     _activities.removeWhere((a) => a.id == activity.id);
     notifyListeners();

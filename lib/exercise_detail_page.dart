@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'exercise_model.dart';
 
 import 'app/theme.dart';
+import 'core/widgets/exercise_video.dart';
 
 class ExerciseDetailPage extends StatelessWidget {
   final Exercise exercise;
@@ -89,6 +90,41 @@ class ExerciseDetailPage extends StatelessWidget {
                 ],
               ),
             ),
+
+            // Short demo video of the movement
+            if (exercise.videoId != null) ...[
+              const SizedBox(height: 24),
+
+              const Text(
+                'HOW TO DO IT',
+                style: TextStyle(
+                  color: Colors.blueGrey,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF151F1D),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFF303B27),
+                  ),
+                ),
+
+                child: Column(
+                  children: [
+                    ExerciseVideo(videoId: exercise.videoId!),
+                  ],
+                ),
+              ),
+            ],
 
             const SizedBox(height: 24),
 

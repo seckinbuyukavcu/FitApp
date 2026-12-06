@@ -22,3 +22,13 @@ double energyBalance({
 
 /// Roughly 7700 kcal of surplus or deficit = 1 kg of body weight.
 const kcalPerKg = 7700;
+
+/// Calories burned by an activity: MET × body weight (kg) × hours.
+/// MET values come from the Compendium of Physical Activities.
+double activityKcal({
+  required double met,
+  required double weightKg,
+  required int minutes,
+}) {
+  return met * weightKg * minutes / 60;
+}

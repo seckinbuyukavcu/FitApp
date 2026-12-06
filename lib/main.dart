@@ -11,6 +11,7 @@ import 'data/models/daily_goals.dart';
 import 'data/repos/activity_repo.dart';
 import 'data/repos/auth_repo.dart';
 import 'data/repos/meal_repo.dart';
+import 'data/repos/profile_repo.dart';
 import 'exercise_suggestion_page.dart';
 import 'login_page.dart';
 import 'profile_page.dart';
@@ -89,12 +90,13 @@ class MyHomePage extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final meals = MealRepository.instance;
     final activities = ActivityRepository.instance;
+    final profiles = ProfileRepository.instance;
 
     return Scaffold(
       body: SafeArea(
         // Rebuilds when a meal or activity is added/removed on another page.
         child: ListenableBuilder(
-          listenable: Listenable.merge([meals, activities]),
+          listenable: Listenable.merge([meals, activities, profiles]),
           builder: (context, _) {
             final today = DateTime.now();
             final eatenKcal = meals.totalsOn(today).kcal.round();
@@ -127,8 +129,8 @@ class MyHomePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    "Hi Spartan",
+                  Text(
+                    "Hi ${profiles.profile.name}",
                     style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),

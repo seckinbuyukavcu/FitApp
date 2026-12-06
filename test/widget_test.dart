@@ -1,15 +1,19 @@
 import 'package:fit_app/app/theme.dart';
+import 'package:fit_app/calories_burned_page.dart';
 import 'package:fit_app/calories_consumed_page.dart';
 import 'package:fit_app/calories_overview_page.dart';
 import 'package:fit_app/core/utils/calorie_calc.dart';
 import 'package:fit_app/data/foods_catalog.dart';
 import 'package:fit_app/data/models/meal.dart';
+import 'package:fit_app/data/models/user_profile.dart';
 import 'package:fit_app/data/models/recipe.dart';
 import 'package:fit_app/data/repos/activity_repo.dart';
 import 'package:fit_app/data/repos/auth_repo.dart';
 import 'package:fit_app/data/repos/meal_repo.dart';
+import 'package:fit_app/data/repos/profile_repo.dart';
 import 'package:fit_app/data/repos/recipe_repo.dart';
 import 'package:fit_app/main.dart';
+import 'package:fit_app/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -223,5 +227,69 @@ void main() {
 
     expect(repo.mealsOn(DateTime.now()).length, countBefore + 1);
     expect(find.text('Added Salmon (200 g)'), findsOneWidget);
+  });
+
+  test('Activity kcal = MET x kg x hours', () {
+    // Running 30 min at 82.5 kg: 9.8 x 82.5 x 0.5 = 404.25 kcal.
+    expect(
+      activityKcal(met: 9.8, weightKg: 82.5, minutes: 30),
+      closeTo(404.25, 0.01),
+    );
+  });
+
+  testWidgets('Calories Burned: log a run and undo it', (tester) async {
+    tester.view.physicalSize = const Size(1290, 2796);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    ProfileRepository.instance.update(UserProfile.example);
+
+    await tester.pumpWidget(
+      MaterialApp(theme: buildAppTheme(), home: const CaloriesBurnedPage()),
+    );
+
+    final repo = ActivityRepository.instance;
+    final countBefore = repo.activitiesOn(DateTime.now()).length;
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Running'));
+    await tester.pump();
+    await tester.tap(find.text('30 min'));
+    await tester.pump();
+    expect(find.textContaining('≈ 404 kcal'), findsOneWidget);
+
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(repo.activitiesOn(DateTime.now()).length, countBefore + 1);
+    expect(find.text('Added Running (30 min, 404 kcal)'), findsOneWidget);
+    // Steps are estimated from the duration: 160 / min x 30.
+    expect(repo.activitiesOn(DateTime.now()).first.steps, 4800);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(repo.activitiesOn(DateTime.now()).length, countBefore);
+  });
+
+  testWidgets('Profile: editing the weight updates the BMI', (tester) async {
+    tester.view.physicalSize = const Size(1290, 2796);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final profiles = ProfileRepository.instance;
+    profiles.update(UserProfile.example);
+    addTearDown(() => profiles.update(UserProfile.example));
+
+    await tester.pumpWidget(
+      MaterialApp(theme: buildAppTheme(), home: const ProfilePage()),
+    );
+    expect(find.text('Spartan'), findsOneWidget);
+    expect(find.text('28.5'), findsOneWidget); // 82.5 / 1.7²
+
+    await tester.tap(find.text('Edit profile'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Weight'), '70');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(profiles.profile.weightKg, 70);
+    expect(find.text('24.2'), findsOneWidget);
+    expect(find.text('Normal'), findsOneWidget);
   });
 }
