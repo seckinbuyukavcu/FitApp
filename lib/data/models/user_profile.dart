@@ -15,6 +15,24 @@ class UserProfile {
   final double heightCm;
   final double weightKg;
 
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'male': male,
+    'age': age,
+    'heightCm': heightCm,
+    'weightKg': weightKg,
+  };
+
+  factory UserProfile.fromMap(Map<String, dynamic> data) {
+    return UserProfile(
+      name: data['name'] as String,
+      male: data['male'] as bool,
+      age: (data['age'] as num).toInt(),
+      heightCm: (data['heightCm'] as num).toDouble(),
+      weightKg: (data['weightKg'] as num).toDouble(),
+    );
+  }
+
   /// Same example values DailyGoals.defaults was calculated from.
   static const example = UserProfile(
     name: 'Spartan',

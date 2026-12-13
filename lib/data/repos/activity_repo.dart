@@ -1,20 +1,42 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../core/utils/date_utils.dart';
 import '../models/activity.dart';
+import 'demo_seed.dart';
 
-/// In-memory activity storage shared by every screen (same idea as
-/// MealRepository). The Calories Burned page can call [addActivity];
-/// later this is swapped for a Firestore version with the same methods.
+/// Activities stored in the Firestore collection "activities" (demo: one
+/// shared list, no user accounts yet). Screens listen to it
+/// (ListenableBuilder), so a change on one page or another phone shows up
+/// everywhere. Reads come from a local copy that Firestore keeps up to
+/// date, so the methods below stay synchronous.
 class ActivityRepository extends ChangeNotifier {
   ActivityRepository._() {
-    _seedDemoData();
+    _subscription = _collection.snapshots().listen(
+      _onSnapshot,
+      onError: _onError,
+    );
+    seedOnce('activities', _writeDemoData);
   }
 
   static final ActivityRepository instance = ActivityRepository._();
 
+  final _collection = FirebaseFirestore.instance.collection('activities');
+  late final StreamSubscription<QuerySnapshot<Map<String, dynamic>>>
+  _subscription;
+
   final List<Activity> _activities = [];
-  int _nextId = 0;
+
+  void _onSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    _activities
+      ..clear()
+      ..addAll(snapshot.docs.map((d) => Activity.fromMap(d.id, d.data())));
+    notifyListeners();
+  }
+
+  void _onError(Object error) => debugPrint('Activities not loaded: $error');
 
   /// Activities of [day], newest first.
   List<Activity> activitiesOn(DateTime day) {
@@ -45,35 +67,36 @@ class ActivityRepository extends ChangeNotifier {
     required int steps,
     required double kcal,
   }) {
+    final doc = _collection.doc();
     final activity = Activity(
-      id: _newId(),
+      id: doc.id,
       type: type,
       durationMin: durationMin,
       steps: steps,
       kcal: kcal,
       createdAt: DateTime.now(),
     );
-    _activities.add(activity);
-    notifyListeners();
+    doc.set(activity.toMap());
     return activity;
   }
 
   /// Puts back an activity removed with [remove] (the "Undo" action).
   void restore(Activity activity) {
-    _activities.add(activity);
-    notifyListeners();
+    _collection.doc(activity.id).set(activity.toMap());
   }
 
   void remove(Activity activity) {
-    _activities.removeWhere((a) => a.id == activity.id);
-    notifyListeners();
+    _collection.doc(activity.id).delete();
   }
 
-  String _newId() => 'a${_nextId++}';
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
 
-  // Demo data so the charts aren't empty. Delete this when the Firestore
-  // repository is connected.
-  void _seedDemoData() {
+  // Demo data so the charts aren't empty, written once (see seedOnce).
+  void _writeDemoData(WriteBatch batch) {
     // (type, minutes, steps, kcal)
     const days = <int, List<(String, int, int, double)>>{
       6: [('Walking', 60, 8100, 230), ('Weight training', 45, 0, 220)],
@@ -89,16 +112,16 @@ class ActivityRepository extends ChangeNotifier {
       final day = daysAgo(ago);
       for (var i = 0; i < entries.length; i++) {
         final (type, minutes, steps, kcal) = entries[i];
-        _activities.add(
-          Activity(
-            id: _newId(),
-            type: type,
-            durationMin: minutes,
-            steps: steps,
-            kcal: kcal,
-            createdAt: day.add(Duration(hours: 7, minutes: 150 * i)),
-          ),
+        final doc = _collection.doc();
+        final activity = Activity(
+          id: doc.id,
+          type: type,
+          durationMin: minutes,
+          steps: steps,
+          kcal: kcal,
+          createdAt: day.add(Duration(hours: 7, minutes: 150 * i)),
         );
+        batch.set(doc, activity.toMap());
       }
     });
   }

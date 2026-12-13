@@ -4,15 +4,16 @@ class Exercise {
   final String targetArea;
   final List<String> muscles;
 
-  /// YouTube id of a short clip (under ~1 min) that only demonstrates the
-  /// movement. Shown on the exercise detail page; null = no video.
-  final String? videoId;
+  /// Photo of the movement shown on the exercise detail page, e.g.
+  /// 'assets/images/bench_press.jpg'. If the file is missing a placeholder
+  /// is shown instead.
+  final String? imagePath;
 
   Exercise({
     required this.name,
     required this.targetArea,
     required this.muscles,
-    this.videoId,
+    this.imagePath,
   });
 }
 
@@ -22,31 +23,31 @@ final List<Exercise> allExercisesData = [
     name: 'Bench Press',
     targetArea: 'Chest',
     muscles: ['Upper chest', 'Mid chest', 'Triceps'],
-    videoId: 'jNWWmll13aA',
+    imagePath: 'assets/images/bench_press.jpg',
   ),
   Exercise(
     name: 'Incline Dumbbell Press',
     targetArea: 'Chest',
     muscles: ['Upper chest', 'Shoulders'],
-    videoId: 'ljyqdC4ydrM',
+    imagePath: 'assets/images/incline_dumbbell_press.jpg',
   ),
   Exercise(
     name: 'Dumbbell Fly',
     targetArea: 'Chest',
     muscles: ['Mid chest', 'Upper chest'],
-    videoId: 'fUWA_KAXKyQ',
+    imagePath: 'assets/images/dumbbell_fly.jpg',
   ),
   Exercise(
     name: 'Push-up',
     targetArea: 'Chest',
     muscles: ['Mid chest', 'Triceps', 'Shoulders'],
-    videoId: 'cYgwZi7S7NU',
+    imagePath: 'assets/images/push_up.jpg',
   ),
   Exercise(
     name: 'Cable Crossover',
     targetArea: 'Chest',
     muscles: ['Mid chest', 'Lower chest'],
-    videoId: 'Jokaz7dBJNg',
+    imagePath: 'assets/images/cable_crossover.jpg',
   ),
 
   // BACK
@@ -54,31 +55,31 @@ final List<Exercise> allExercisesData = [
     name: 'Pull-up',
     targetArea: 'Back',
     muscles: ['Lats', 'Biceps'],
-    videoId: 'l6-aIZTbAR0',
+    imagePath: 'assets/images/pull_up.jpg',
   ),
   Exercise(
     name: 'Lat Pulldown',
     targetArea: 'Back',
     muscles: ['Lats', 'Biceps'],
-    videoId: 'lmatGLlm1qs',
+    imagePath: 'assets/images/lat_pulldown.jpg',
   ),
   Exercise(
     name: 'Bent-over Row',
     targetArea: 'Back',
     muscles: ['Mid back', 'Lats', 'Biceps'],
-    videoId: 'iQNwcZBlex4',
+    imagePath: 'assets/images/bent_over_row.jpg',
   ),
   Exercise(
     name: 'Seated Cable Row',
     targetArea: 'Back',
     muscles: ['Mid back', 'Lats'],
-    videoId: 'aZhYNKeRHEI',
+    imagePath: 'assets/images/seated_cable_row.jpg',
   ),
   Exercise(
     name: 'Deadlift',
     targetArea: 'Back',
     muscles: ['Lower back', 'Glutes', 'Hamstrings'],
-    videoId: 'uPWycTcl05U',
+    imagePath: 'assets/images/deadlift.jpg',
   ),
 
   // LEGS
@@ -86,31 +87,31 @@ final List<Exercise> allExercisesData = [
     name: 'Squat',
     targetArea: 'Legs',
     muscles: ['Quadriceps', 'Glutes'],
-    videoId: 'nN846CMEShI',
+    imagePath: 'assets/images/squat.jpg',
   ),
   Exercise(
     name: 'Leg Press',
     targetArea: 'Legs',
     muscles: ['Quadriceps', 'Glutes'],
-    videoId: '5bIHppfq7vk',
+    imagePath: 'assets/images/leg_press.jpg',
   ),
   Exercise(
     name: 'Leg Extension',
     targetArea: 'Legs',
     muscles: ['Quadriceps'],
-    videoId: 'Tae3aeJe5Ks',
+    imagePath: 'assets/images/leg_extension.jpg',
   ),
   Exercise(
     name: 'Leg Curl',
     targetArea: 'Legs',
     muscles: ['Hamstrings'],
-    videoId: 'd6sg829PgNs',
+    imagePath: 'assets/images/leg_curl.jpg',
   ),
   Exercise(
     name: 'Calf Raises',
     targetArea: 'Legs',
     muscles: ['Calves'],
-    videoId: 'XiRzKM1_ooc',
+    imagePath: 'assets/images/calf_raises.jpg',
   ),
 
   // ARMS
@@ -118,31 +119,31 @@ final List<Exercise> allExercisesData = [
     name: 'Bicep Curl',
     targetArea: 'Arms',
     muscles: ['Biceps'],
-    videoId: 'NdJ_y2BCNkI',
+    imagePath: 'assets/images/bicep_curl.jpg',
   ),
   Exercise(
     name: 'Hammer Curl',
     targetArea: 'Arms',
     muscles: ['Biceps', 'Brachialis'],
-    videoId: 'cGCbs0PNvW0',
+    imagePath: 'assets/images/hammer_curl.jpg',
   ),
   Exercise(
     name: 'Triceps Pushdown',
     targetArea: 'Arms',
     muscles: ['Triceps'],
-    videoId: 'ZlUXjJeT1ek',
+    imagePath: 'assets/images/triceps_pushdown.jpg',
   ),
   Exercise(
     name: 'Skull Crushers',
     targetArea: 'Arms',
     muscles: ['Triceps'],
-    videoId: 'ZY7HEE_A-ns',
+    imagePath: 'assets/images/skull_crushers.jpg',
   ),
   Exercise(
     name: 'Concentration Curl',
     targetArea: 'Arms',
     muscles: ['Biceps'],
-    videoId: 'Qoofj-B6Big',
+    imagePath: 'assets/images/concentration_curl.jpg',
   ),
 
   // SHOULDERS
@@ -150,31 +151,31 @@ final List<Exercise> allExercisesData = [
     name: 'Shoulder Press',
     targetArea: 'Shoulders',
     muscles: ['Front deltoids', 'Side deltoids', 'Triceps'],
-    videoId: 'ciq_eqPw0Wk',
+    imagePath: 'assets/images/shoulder_press.jpg',
   ),
   Exercise(
     name: 'Lateral Raises',
     targetArea: 'Shoulders',
     muscles: ['Side deltoids'],
-    videoId: '0_Zq2pWpstA',
+    imagePath: 'assets/images/lateral_raises.jpg',
   ),
   Exercise(
     name: 'Front Raises',
     targetArea: 'Shoulders',
     muscles: ['Front deltoids'],
-    videoId: 'Z3753s50H98',
+    imagePath: 'assets/images/front_raises.jpg',
   ),
   Exercise(
     name: 'Reverse Fly',
     targetArea: 'Shoulders',
     muscles: ['Rear deltoids'],
-    videoId: 'G_QGEWp9KBE',
+    imagePath: 'assets/images/reverse_fly.jpg',
   ),
   Exercise(
     name: 'Face Pull',
     targetArea: 'Shoulders',
     muscles: ['Rear deltoids', 'Upper back'],
-    videoId: '0OSH-u5SkPg',
+    imagePath: 'assets/images/face_pull.jpg',
   ),
 
   // CORE
@@ -182,30 +183,30 @@ final List<Exercise> allExercisesData = [
     name: 'Plank',
     targetArea: 'Core',
     muscles: ['Abdominals', 'Transverse abdominis'],
-    videoId: 'DA4GVdjoczs',
+    imagePath: 'assets/images/plank.jpg',
   ),
   Exercise(
     name: 'Crunches',
     targetArea: 'Core',
     muscles: ['Upper abdominals'],
-    videoId: '-HeUSeZA9dg',
+    imagePath: 'assets/images/crunches.jpg',
   ),
   Exercise(
     name: 'Leg Raises',
     targetArea: 'Core',
     muscles: ['Lower abdominals', 'Hip flexors'],
-    videoId: '4a5pNSb12ok',
+    imagePath: 'assets/images/leg_raises.jpg',
   ),
   Exercise(
     name: 'Russian Twists',
     targetArea: 'Core',
     muscles: ['Obliques', 'Abdominals'],
-    videoId: 'wJrP-5ex8EA',
+    imagePath: 'assets/images/russian_twists.jpg',
   ),
   Exercise(
     name: 'Mountain Climbers',
     targetArea: 'Core',
     muscles: ['Abdominals', 'Obliques'],
-    videoId: 'DdDyAdYZOMw',
+    imagePath: 'assets/images/mountain_climbers.jpg',
   ),
 ];

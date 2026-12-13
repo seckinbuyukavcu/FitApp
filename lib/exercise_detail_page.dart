@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'exercise_model.dart';
 
 import 'app/theme.dart';
-import 'core/widgets/exercise_video.dart';
+import 'core/widgets/exercise_image.dart';
 
 class ExerciseDetailPage extends StatelessWidget {
   final Exercise exercise;
@@ -91,8 +91,8 @@ class ExerciseDetailPage extends StatelessWidget {
               ),
             ),
 
-            // Short demo video of the movement
-            if (exercise.videoId != null) ...[
+            // Photo of the movement
+            if (exercise.imagePath != null) ...[
               const SizedBox(height: 24),
 
               const Text(
@@ -120,7 +120,7 @@ class ExerciseDetailPage extends StatelessWidget {
 
                 child: Column(
                   children: [
-                    ExerciseVideo(videoId: exercise.videoId!),
+                    ExerciseImage(path: exercise.imagePath!),
                   ],
                 ),
               ),
