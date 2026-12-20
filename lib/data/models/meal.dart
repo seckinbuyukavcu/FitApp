@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../core/utils/date_utils.dart';
 import 'food.dart';
 import 'recipe.dart';
@@ -83,6 +85,38 @@ class Meal {
   final DateTime createdAt;
 
   bool get isRecipe => recipeId != null;
+
+  /// Firestore document meals/{id}.
+  Map<String, dynamic> toMap() => {
+    'foodId': foodId,
+    'recipeId': recipeId,
+    'name': name,
+    'quantity': quantity,
+    'unit': unit,
+    'kcal': kcal,
+    'proteinG': proteinG,
+    'carbG': carbG,
+    'fatG': fatG,
+    'day': day,
+    'createdAt': Timestamp.fromDate(createdAt),
+  };
+
+  factory Meal.fromMap(String id, Map<String, dynamic> data) {
+    return Meal(
+      id: id,
+      foodId: data['foodId'] as String?,
+      recipeId: data['recipeId'] as String?,
+      name: data['name'] as String,
+      quantity: (data['quantity'] as num).toDouble(),
+      unit: data['unit'] as String,
+      kcal: (data['kcal'] as num).toDouble(),
+      proteinG: (data['proteinG'] as num).toDouble(),
+      carbG: (data['carbG'] as num).toDouble(),
+      fatG: (data['fatG'] as num).toDouble(),
+      day: data['day'] as String,
+      createdAt: (data['createdAt'] as Timestamp).toDate(),
+    );
+  }
 
   /// "300 g", "250 ml", "1 serving", "1.5 servings"
   String get amountText {

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../core/utils/date_utils.dart';
@@ -5,20 +8,40 @@ import '../foods_catalog.dart';
 import '../models/food.dart';
 import '../models/meal.dart';
 import '../models/recipe.dart';
+import 'demo_seed.dart';
 import 'recipe_repo.dart';
 
-/// In-memory meal storage shared by every screen. Screens listen to it
-/// (ListenableBuilder), so adding a meal on one page updates the others.
-/// Later this is swapped for a Firestore version with the same methods.
+/// Meals stored in the Firestore collection "meals" (demo: one shared
+/// list, no user accounts yet). Screens listen to it (ListenableBuilder),
+/// so adding a meal on one page updates the others. Reads come from a
+/// local copy that Firestore keeps up to date, so they stay synchronous.
 class MealRepository extends ChangeNotifier {
   MealRepository._() {
-    _seedDemoData();
+    _subscription = _collection.snapshots().listen(
+      _onSnapshot,
+      onError: _onError,
+    );
+    seedOnce('meals', _writeDemoData);
+    // The demo meals log the demo recipe, so make sure it gets saved too.
+    RecipeRepository.instance;
   }
 
   static final MealRepository instance = MealRepository._();
 
+  final _collection = FirebaseFirestore.instance.collection('meals');
+  late final StreamSubscription<QuerySnapshot<Map<String, dynamic>>>
+  _subscription;
+
   final List<Meal> _meals = [];
-  int _nextId = 0;
+
+  void _onSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    _meals
+      ..clear()
+      ..addAll(snapshot.docs.map((d) => Meal.fromMap(d.id, d.data())));
+    notifyListeners();
+  }
+
+  void _onError(Object error) => debugPrint('Meals not loaded: $error');
 
   /// Meals of [day], newest first.
   List<Meal> mealsOn(DateTime day) {
@@ -41,8 +64,7 @@ class MealRepository extends ChangeNotifier {
       quantity: quantity,
       createdAt: DateTime.now(),
     );
-    _meals.add(meal);
-    notifyListeners();
+    _save(meal);
     return meal;
   }
 
@@ -54,16 +76,14 @@ class MealRepository extends ChangeNotifier {
       servings: servings,
       createdAt: DateTime.now(),
     );
-    _meals.add(meal);
-    notifyListeners();
+    _save(meal);
     return meal;
   }
 
   /// Logs an earlier meal again, same food and amount, as eaten now.
   Meal addAgain(Meal earlier) {
     final meal = earlier.copyAsNew(id: _newId(), createdAt: DateTime.now());
-    _meals.add(meal);
-    notifyListeners();
+    _save(meal);
     return meal;
   }
 
@@ -84,20 +104,27 @@ class MealRepository extends ChangeNotifier {
 
   /// Puts back a meal that was removed (used by "Undo").
   void restore(Meal meal) {
-    _meals.add(meal);
-    notifyListeners();
+    _save(meal);
   }
 
   void remove(Meal meal) {
-    _meals.removeWhere((m) => m.id == meal.id);
-    notifyListeners();
+    _collection.doc(meal.id).delete();
   }
 
-  String _newId() => 'm${_nextId++}';
+  String _newId() => _collection.doc().id;
 
-  // Demo data so the weekly chart isn't empty. Delete this when the
-  // Firestore repository is connected.
-  void _seedDemoData() {
+  void _save(Meal meal) => _collection.doc(meal.id).set(meal.toMap());
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+
+  // Demo data so the weekly chart isn't empty, written once (see seedOnce).
+  void _writeDemoData(WriteBatch batch) {
+    void add(Meal meal) => batch.set(_collection.doc(meal.id), meal.toMap());
+
     const days = <int, List<(String, double)>>{
       6: [
         ('oats', 80),
@@ -175,7 +202,7 @@ class MealRepository extends ChangeNotifier {
       final day = daysAgo(ago);
       for (var i = 0; i < entries.length; i++) {
         final (foodId, quantity) = entries[i];
-        _meals.add(
+        add(
           Meal.fromFood(
             id: _newId(),
             food: foodsById[foodId]!,
@@ -187,11 +214,10 @@ class MealRepository extends ChangeNotifier {
     });
 
     // Yesterday's dinner was one portion of the demo recipe.
-    final sautee = RecipeRepository.instance.recipes.first;
-    _meals.add(
+    add(
       Meal.fromRecipe(
         id: _newId(),
-        recipe: sautee,
+        recipe: RecipeRepository.demoRecipe,
         servings: 1,
         createdAt: daysAgo(1).add(const Duration(hours: 19, minutes: 30)),
       ),

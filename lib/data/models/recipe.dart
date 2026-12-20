@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../foods_catalog.dart';
 import 'food.dart';
 import 'meal.dart';
@@ -31,6 +33,27 @@ class Recipe {
   /// Nutrition of one portion.
   NutritionTotals get perServing => total * (1 / servings);
 
+  /// Firestore document recipes/{id}; ingredients are stored inside it.
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'servings': servings,
+    'ingredients': [for (final i in ingredients) i.toMap()],
+    'createdAt': Timestamp.fromDate(createdAt),
+  };
+
+  factory Recipe.fromMap(String id, Map<String, dynamic> data) {
+    return Recipe(
+      id: id,
+      name: data['name'] as String,
+      servings: (data['servings'] as num).toInt(),
+      ingredients: [
+        for (final i in data['ingredients'] as List)
+          RecipeIngredient.fromMap(Map<String, dynamic>.from(i as Map)),
+      ],
+      createdAt: (data['createdAt'] as Timestamp).toDate(),
+    );
+  }
+
   Recipe copyWith({
     String? name,
     int? servings,
@@ -59,6 +82,20 @@ class RecipeIngredient {
   final String foodId;
   final double quantity;
   final String unit; // "g", "ml" or "pc" (pieces)
+
+  Map<String, dynamic> toMap() => {
+    'foodId': foodId,
+    'quantity': quantity,
+    'unit': unit,
+  };
+
+  factory RecipeIngredient.fromMap(Map<String, dynamic> data) {
+    return RecipeIngredient(
+      foodId: data['foodId'] as String,
+      quantity: (data['quantity'] as num).toDouble(),
+      unit: data['unit'] as String,
+    );
+  }
 
   Food get food => foodsById[foodId]!;
 

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "611558738041",
+    "project_id": "fitapp-se380",
+    "storage_bucket": "fitapp-se380.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:611558738041:android:a6d951fb462f506a6a6ca8",
+        "android_client_info": {
+          "package_name": "com.se380.fit_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmfzFKgwRUXwHK1keXHw0UvjBkqsO7kr4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

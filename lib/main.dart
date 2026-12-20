@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app/theme.dart';
@@ -13,10 +14,13 @@ import 'data/repos/auth_repo.dart';
 import 'data/repos/meal_repo.dart';
 import 'data/repos/profile_repo.dart';
 import 'exercise_suggestion_page.dart';
+import 'firebase_options.dart';
 import 'login_page.dart';
 import 'profile_page.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
